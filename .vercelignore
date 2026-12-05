@@ -5,9 +5,6 @@
 # and prevents nested package.json/lockfiles from confusing workspace
 # root detection (which can drop serverless functions).
 
-# Separate Next.js app — not part of The Eye deployment
-/roomy-signature/
-
 # Flutter teacher app — not served by this deployment
 /teacher_app/
 
