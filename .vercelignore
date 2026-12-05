@@ -1,0 +1,29 @@
+# Files excluded from the Vercel deployment bundle.
+# These directories are not part of The Eye runtime: they are separate
+# apps, test suites, agent tooling, or rollback snapshots. Excluding them
+# keeps Vercel's project/build detection focused on the root Express app
+# and prevents nested package.json/lockfiles from confusing workspace
+# root detection (which can drop serverless functions).
+
+# Separate Next.js app — not part of The Eye deployment
+/roomy-signature/
+
+# Flutter teacher app — not served by this deployment
+/teacher_app/
+
+# Test suites and backup copies (contain their own package.json)
+/tests/
+
+# Old AWS rollback snapshot
+/aws-rollback/
+
+# Test/CI output
+/playwright-report/
+/test-results/
+
+# Agent/tooling directories
+/.agent/
+/.qoder/
+/.freebuff/
+/.devin/
+/.github/
