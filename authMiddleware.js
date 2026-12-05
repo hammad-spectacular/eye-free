@@ -24,7 +24,11 @@ function requireAuth(allowedRoles = []) {
     }
 
     try {
-      const secret = process.env.JWT_SECRET || 'theEye_Secret_2024_xK9mP2qR7vN'
+      const secret = process.env.JWT_SECRET
+      if (!secret) {
+        console.error('requireAuth: JWT_SECRET is not set')
+        return res.status(500).json({ error: 'Server misconfigured' })
+      }
       const decoded = jwt.verify(token, secret)
 
       // --- Token generation check: invalidate JWTs after password reset ---

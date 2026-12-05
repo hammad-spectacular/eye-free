@@ -91,14 +91,24 @@ var MENU_CONFIG = {
           dataSection: 'tab-fees'
         },
         {
+          label: 'Fee vouchers',
+          desc: 'Generate and print fee vouchers.',
+          href: '/voucher-generator.html#generate'
+        },
+        {
+          label: 'Pending',
+          desc: 'Review pending vouchers.',
+          href: '/voucher-generator.html#pending'
+        },
+        {
           label: 'Collect Fee',
           desc: 'Take a fee payment and print the receipt.',
           href: '/voucher-generator.html#collect'
         },
         {
-          label: 'Generate Voucher',
-          desc: 'Make and print the class fee challans.',
-          href: '/voucher-generator.html#generate'
+          label: 'Fee rules',
+          desc: 'Manage voucher rules and settings.',
+          href: '/voucher-generator.html#config'
         },
         {
           label: 'Finance Overview',
@@ -172,7 +182,7 @@ var MENU_CONFIG = {
         }
       ]
     },
-    { id: 'branchesTabBtn', label: 'Branches', icon: 'fa-building', href: '#tab-branches', dataSection: 'tab-branches', optional: true }
+    { id: 'branchesTabBtn', label: 'Branches', icon: 'fa-building', href: '#tab-branches', dataSection: 'tab-branches' }
   ],
 
   teacher: [

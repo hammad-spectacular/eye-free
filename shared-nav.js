@@ -13,6 +13,7 @@
     'fa-house': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
     'fa-user-graduate': '<path d="M2 9.5 12 4l10 5.5-10 5.5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9.5V15"/>',
     'fa-book-open': '<path d="M2 5.5C4 4 7 3.5 12 3.5S20 4 22 5.5V19c-2-1.5-5-2-10-2s-8 .5-10 2z"/><path d="M12 3.5v14"/>',
+    'fa-clipboard-list': '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5a3 3 0 0 1 6 0M9 11h6M9 15h6"/>',
     'fa-clipboard-check': '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5a3 3 0 0 1 6 0"/><path d="m9 13.5 2 2 4-4.5"/>',
     'fa-hand-holding-dollar': '<circle cx="14" cy="6.5" r="4.5"/><path d="M14 3.8v5.4M15.6 5.3c-.3-.6-.9-.9-1.6-.9-.9 0-1.6.5-1.6 1.2 0 1.6 3.4.8 3.4 2.4 0 .7-.7 1.2-1.8 1.2-.8 0-1.4-.3-1.8-.9"/><path d="M2 14l4-1.2 1.8 5.6-4 1.2z"/><path d="M8 13.4l3-.6c.9-.2 1.7 0 2.4.5l1.3.9 5.6-.5c1 0 1.5 1.2.7 1.8l-.9.7-5.2 1.9c-.6.2-1.3.2-1.9 0L8.6 17z"/>',
     'fa-users': '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.5c2 .7 3.2 2.4 3.5 4.5"/>',
@@ -63,7 +64,7 @@
             <button type="button" class="tab-btn" aria-haspopup="true" aria-expanded="false" aria-controls="${item.id}-menu" ${secAttr} ${activeSectionsAttr} ${featAttr} ${tipAttr}>
               ${item.icon ? navIcon(item.icon) : ''}
               <span>${item.label}</span>
-              ${navIcon('fa-chevron-down').replace('class="nav-ico"', 'class="nav-ico nav-arrow')}
+              ${navIcon('fa-chevron-down').replace('class="nav-ico"', 'class="nav-ico nav-arrow"')}
             </button>
             <div class="nav-dropdown" id="${item.id}-menu" role="menu">
               <div class="nav-dropdown-inner">
@@ -134,117 +135,38 @@
     if (!container) return;
     const dropdownWrappers = container.querySelectorAll('.nav-tab-item');
 
-    function closeAllDropdowns() {
-      dropdownWrappers.forEach(wrap => {
-        wrap.classList.remove('open');
-        const btn = wrap.querySelector('.tab-btn');
-        if (btn) btn.setAttribute('aria-expanded', 'false');
-        const dd = wrap.querySelector('.nav-dropdown');
-        if (dd) {
-          dd.style.opacity = '0';
-          dd.style.visibility = 'hidden';
-          dd.style.pointerEvents = 'none';
-        }
-      });
+    function setOpen(wrap, open) {
+      wrap.classList.toggle('open', open);
+      const dropdown = wrap.querySelector('.nav-dropdown');
+      if (dropdown) {
+        dropdown.style.removeProperty('opacity');
+        dropdown.style.removeProperty('visibility');
+        dropdown.style.removeProperty('pointer-events');
+      }
+      const btn = wrap.querySelector('.tab-btn');
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    function positionDropdown(wrap) {
-      return; // accordion layout — no flyout positioning
-      const btn = wrap.querySelector('.tab-btn');
-      const dd = wrap.querySelector('.nav-dropdown');
-      if (!btn || !dd) return;
-      const rect = btn.getBoundingClientRect();
-      const isFixed = getComputedStyle(dd).position === 'fixed';
-      dd.style.top = (isFixed ? rect.bottom : rect.bottom + window.scrollY) + 'px';
-      dd.style.left = rect.left + 'px';
-      dd.style.minWidth = rect.width + 'px';
-      dd.style.opacity = '1';
-      dd.style.visibility = 'visible';
-      dd.style.pointerEvents = 'auto';
+    function closeAllDropdowns() {
+      dropdownWrappers.forEach(wrap => setOpen(wrap, false));
     }
 
     dropdownWrappers.forEach(wrap => {
       const btn = wrap.querySelector('.tab-btn');
-      let closeTimeout = null;
-      let lastHoverTime = 0;
 
-      // Mouse enter / leave with smooth 120ms dismissal buffer (desktop only)
-      wrap.addEventListener('mouseenter', () => {
-        if (window.innerWidth <= 768) return;
-        lastHoverTime = Date.now();
-        clearTimeout(closeTimeout);
-        closeAllDropdowns();
-        wrap.classList.add('open');
-        if (btn) btn.setAttribute('aria-expanded', 'true');
-        positionDropdown(wrap);
-      });
-
-      wrap.addEventListener('mouseleave', () => {
-        if (window.innerWidth <= 768) return;
-        closeTimeout = setTimeout(() => {
-          wrap.classList.remove('open');
-          if (btn) btn.setAttribute('aria-expanded', 'false');
-          const dd = wrap.querySelector('.nav-dropdown');
-          if (dd) {
-            dd.style.opacity = '0';
-            dd.style.visibility = 'hidden';
-            dd.style.pointerEvents = 'none';
-          }
-        }, 120);
-      });
-
-      // Keep dropdown open while mouse moves from tab to list
-      const dd = wrap.querySelector('.nav-dropdown');
-      if (dd) {
-        dd.addEventListener('mouseenter', () => {
-          clearTimeout(closeTimeout);
-          wrap.classList.add('open');
-          if (btn) btn.setAttribute('aria-expanded', 'true');
-          dd.style.opacity = '1';
-          dd.style.visibility = 'visible';
-          dd.style.pointerEvents = 'auto';
-        });
-        dd.addEventListener('mouseleave', () => {
-          if (window.innerWidth <= 768) return;
-          closeTimeout = setTimeout(() => {
-            wrap.classList.remove('open');
-            if (btn) btn.setAttribute('aria-expanded', 'false');
-            dd.style.opacity = '0';
-            dd.style.visibility = 'hidden';
-            dd.style.pointerEvents = 'none';
-          }, 120);
-        });
-      }
-
-      // Keyboard click or tap toggle
       if (btn) {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          // If desktop hover just opened it in the last 400ms, keep it open on click
-          if (Date.now() - lastHoverTime < 400 && wrap.classList.contains('open')) {
-            return;
-          }
           const isOpen = wrap.classList.contains('open');
           closeAllDropdowns();
-          if (!isOpen) {
-            wrap.classList.add('open');
-            btn.setAttribute('aria-expanded', 'true');
-            positionDropdown(wrap);
-          }
+          if (!isOpen) setOpen(wrap, true);
         });
       }
 
       wrap.addEventListener('focusout', (e) => {
         if (!wrap.contains(e.relatedTarget)) {
-          wrap.classList.remove('open');
-          if (btn) btn.setAttribute('aria-expanded', 'false');
-          const dd = wrap.querySelector('.nav-dropdown');
-          if (dd) {
-            dd.style.opacity = '0';
-            dd.style.visibility = 'hidden';
-            dd.style.pointerEvents = 'none';
-          }
+          setOpen(wrap, false);
         }
       });
     });
@@ -261,29 +183,6 @@
       if (e.key === 'Escape') {
         closeAllDropdowns();
       }
-    });
-
-    // Reposition open dropdowns on scroll and resize
-    let scrollTimeout = null;
-    window.addEventListener('scroll', () => {
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        dropdownWrappers.forEach(wrap => {
-          if (wrap.classList.contains('open')) {
-            positionDropdown(wrap);
-          }
-        });
-      }, 50);
-    });
-    window.addEventListener('resize', () => {
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        dropdownWrappers.forEach(wrap => {
-          if (wrap.classList.contains('open')) {
-            positionDropdown(wrap);
-          }
-        });
-      }, 50);
     });
   }
 

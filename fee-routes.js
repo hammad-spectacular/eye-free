@@ -480,7 +480,7 @@ function createFeeRouter({ pool, requireAuth }) {
         ? header.slice(7)
         : req.cookies?.auth_token;
       if (token) {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'theEye_Secret_2024_xK9mP2qR7vN');
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
         signedIn = !!decoded.tenant_id;
       }
     } catch (err) {

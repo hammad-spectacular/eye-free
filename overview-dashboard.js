@@ -231,6 +231,10 @@
     const logoEl = document.getElementById('sidebarBrandLogo');
     if (logoEl && data.schoolName) logoEl.textContent = initials(data.schoolName);
 
+    if (window.setSharedSidebarSchool && data.schoolName) {
+      window.setSharedSidebarSchool(data.schoolName);
+    }
+
     const railAvatar = document.getElementById('railAvatar');
     if (railAvatar) railAvatar.textContent = initials(lastAdminName);
 
@@ -239,6 +243,9 @@
 
     const railMenuRole = document.getElementById('railMenuRole');
     if (railMenuRole) railMenuRole.textContent = lastAdminRole;
+    if (window.setSharedSidebarIdentity) {
+      window.setSharedSidebarIdentity({ name: lastAdminName, role: data.adminRole });
+    }
 
     const settingsSchool = document.getElementById('settingsSchoolName');
     if (settingsSchool && data.schoolName) settingsSchool.textContent = data.schoolName;
@@ -652,55 +659,14 @@
       }
     }
 
-    const railAvatarBtn = document.getElementById('railAvatarBtn');
-    const railMenu = document.getElementById('railAccountMenu');
-    if (railAvatarBtn && railMenu) {
-      railAvatarBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        railMenu.classList.toggle('open');
-        notifPanel?.classList.remove('open');
-      });
-    }
-
     document.addEventListener('click', (e) => {
       if (notifPanel && !notifPanel.contains(e.target) && e.target !== bellBtn) {
         notifPanel.classList.remove('open');
-      }
-      if (railMenu && !railMenu.contains(e.target) && e.target !== railAvatarBtn) {
-        railMenu.classList.remove('open');
       }
     });
   }
 
   function setupSidebarShell() {
-    const shell = document.getElementById('eyeShell');
-    const toggleBtn = document.getElementById('eyeSidebarToggleBtn');
-    if (toggleBtn && shell) {
-      // Desktop: the rail is a 76px icon strip that expands on hover/focus (CSS).
-      // The hamburger only drives the mobile drawer (<=1023px).
-      toggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (window.innerWidth <= 1023) {
-          shell.classList.toggle('mobile-drawer-open');
-        }
-      });
-      const sidebar = document.getElementById('eyeSidebar');
-      if (sidebar) {
-        sidebar.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') {
-            const ae = document.activeElement;
-            if (ae && sidebar.contains(ae)) ae.blur();
-          }
-        });
-      }
-      document.addEventListener('click', (e) => {
-        const sidebar = document.getElementById('eyeSidebar');
-        if (shell.classList.contains('mobile-drawer-open') && sidebar && !sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
-          shell.classList.remove('mobile-drawer-open');
-        }
-      });
-    }
-
     const yearSel = document.getElementById('academicYearSelect');
     if (yearSel) {
       yearSel.addEventListener('change', () => {

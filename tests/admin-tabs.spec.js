@@ -84,9 +84,12 @@ test.afterAll(async () => {
 async function openMockedAdmin(page, hash = '') {
   const consoleErrors = [];
   page.on('console', message => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
+    if (message.type() === 'error') {
+      const location = message.location();
+      consoleErrors.push(`${message.text()} @ ${location.url}:${location.lineNumber}`);
+    }
   });
-  page.on('pageerror', error => consoleErrors.push(error.message));
+  page.on('pageerror', error => consoleErrors.push(`${page.url()} ${error.stack || error.message}`));
 
   await page.route('**/api/**', async route => {
     const pathname = new URL(route.request().url()).pathname;
@@ -108,7 +111,7 @@ async function openMockedAdmin(page, hash = '') {
       '/api/coordinators': fixtures.coordinators,
       '/api/complaints': fixtures.complaints,
       '/api/tt2/meta': { ok: true, steps: [], defaults: {} },
-      '/api/tt2/timetables': []
+      '/api/tt2/timetables': { timetables: [] }
     };
     await route.fulfill({
       status: 200,
@@ -155,12 +158,10 @@ test('each admin tab opens its panel and renders its fixture rows without consol
   for (const tab of tabs) {
     const submenuItem = page.locator(`.nav-dropdown-item[data-section="${tab.id}"]`).first();
     if (await submenuItem.count()) {
-      const sidebar = page.locator('#eyeSidebar');
       const parentMenu = submenuItem.locator('xpath=../../..');
-      await page.mouse.move(0, 0);
-      await sidebar.hover();
-      await expect(sidebar).toHaveClass(/rail-open/);
-      await parentMenu.hover();
+      if (!(await parentMenu.evaluate(element => element.classList.contains('open')))) {
+        await parentMenu.locator(':scope > .tab-btn').click();
+      }
       await expect(submenuItem).toBeVisible();
       await submenuItem.click();
     } else {
@@ -211,13 +212,14 @@ test('Attendance dropdown contains exactly Attendance and Stats with description
   await expect(page.locator('#attendanceTableWrap tbody tr')).toHaveCount(1);
 });
 
-test('desktop rail keeps icons aligned, pushes content, and reveals readable submenu and table hovers', async ({ page }) => {
+test('desktop rail keeps icons aligned, overlays content, and reveals readable submenu and table hovers', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openMockedAdmin(page);
 
   const sidebar = page.locator('#eyeSidebar');
   const overviewIcon = page.locator('#tab-overview-btn .nav-ico');
   const collapsedIcon = await overviewIcon.boundingBox();
+  const mainBeforeHover = await page.locator('.eye-main-shell').boundingBox();
   await sidebar.hover();
   await expect(sidebar).toHaveClass(/rail-open/);
 
@@ -225,10 +227,12 @@ test('desktop rail keeps icons aligned, pushes content, and reveals readable sub
   expect(Math.abs(expandedIcon.x - collapsedIcon.x)).toBeLessThan(1);
   const sidebarBox = await sidebar.boundingBox();
   const mainBox = await page.locator('.eye-main-shell').boundingBox();
-  expect(mainBox.x).toBeGreaterThanOrEqual(sidebarBox.x + sidebarBox.width);
+  expect(mainBox.x).toBe(mainBeforeHover.x);
+  expect(mainBox.width).toBe(mainBeforeHover.width);
+  expect(mainBox.x).toBeLessThan(sidebarBox.x + sidebarBox.width);
 
   const academicsButton = page.locator('#tab-academics-menu > .tab-btn');
-  await academicsButton.hover();
+  await academicsButton.click();
   await expect(academicsButton).toHaveCSS('background-color', 'rgb(230, 242, 122)');
   await expect(academicsButton).toHaveCSS('color', 'rgb(17, 17, 17)');
 
@@ -335,6 +339,7 @@ test('Generate Time Table opens the served TT2 page and loads its assets', async
   const scriptResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/tt2/app.js');
   const configResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/tt2/config/defaults.js');
   const styleResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/tt2/style.css');
+  const designTokensResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/design-tokens.css');
   const metaResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/tt2/meta');
   const listResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/tt2/timetables');
   const timetableRequests = [];
@@ -349,17 +354,198 @@ test('Generate Time Table opens the served TT2 page and loads its assets', async
   expect(response.status()).toBe(200);
   await expect(page).toHaveURL(`${baseUrl}/tt2/`);
   await expect(page.locator('#screen-list')).toBeVisible();
+  await expect(page.locator('.hero')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('#btn-new')).toHaveCSS('background-color', 'rgb(17, 17, 17)');
 
   expect((await scriptResponse).status()).toBe(200);
   expect((await configResponse).status()).toBe(200);
   expect((await styleResponse).status()).toBe(200);
+  expect((await designTokensResponse).status()).toBe(200);
   expect((await metaResponse).status()).toBe(200);
   expect((await listResponse).status()).toBe(200);
   expect(timetableRequests.length).toBeGreaterThanOrEqual(2);
   for (const request of timetableRequests) {
     expect(request.headers().authorization).toBe('Bearer test-token');
   }
-  await page.getByRole('link', { name: 'Back to Admin' }).first().click();
-  await expect(page).toHaveURL(`${baseUrl}/admin.html`);
+  await page.locator('[data-theme-toggle]').first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('.hero')).toHaveCSS('background-color', 'rgb(31, 31, 28)');
+  await page.locator('#tab-overview-btn').click();
+  await expect(page).toHaveURL(`${baseUrl}/admin.html#tab-overview`);
+  expect(consoleErrors).toEqual([]);
+});
+
+test('TT2 shows a locked state when timetable access is disabled', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('auth_token', 'test-token'));
+  const consoleErrors = await openMockedAdmin(page);
+  await page.route('**/api/tt2/meta', route => route.fulfill({
+    status: 403,
+    contentType: 'application/json',
+    body: JSON.stringify({ error: 'This feature is not enabled for your academy.' })
+  }));
+  await page.goto(`${baseUrl}/tt2/`);
+  await expect(page.locator('#screen-error')).toBeVisible();
+  await expect(page.locator('#boot-error-title')).toHaveText('Timetable Builder is locked');
+  await expect(page.locator('#boot-error-message')).toContainText('Ask an administrator');
+  await expect(page.locator('#btn-retry')).toBeHidden();
+  await page.locator('#tab-overview-btn').click();
+  await expect(page).toHaveURL(`${baseUrl}/admin.html#tab-overview`);
+  expect(consoleErrors.filter(error => !error.includes('status of 403'))).toEqual([]);
+});
+
+test('shared sidebar stays complete and marks the active subpage across admin destinations', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('auth_token', 'test-token');
+    localStorage.setItem('eye-sidebar-expanded', 'false');
+  });
+  const consoleErrors = await openMockedAdmin(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${baseUrl}/voucher-generator.html#pending`);
+
+  const sidebar = page.locator('#eyeSidebar');
+  const rows = sidebar.locator('.tab-btn');
+  await expect(rows).toHaveCount(9);
+  await expect(sidebar.locator('#railAvatar')).toHaveText('FA');
+  await expect(sidebar.locator('#tab-fees-menu')).toHaveClass(/open/);
+  await expect(sidebar.locator('.nav-dropdown-item.active .nav-dropdown-title')).toHaveText('Pending');
+
+  const collapsedIconXs = await rows.evaluateAll(elements => elements.map(element =>
+    element.querySelector(':scope > .nav-ico, :scope > i')?.getBoundingClientRect().x
+  ));
+  expect(Math.max(...collapsedIconXs) - Math.min(...collapsedIconXs)).toBeLessThan(1);
+
+  const collapsedWidth = (await sidebar.boundingBox()).width;
+  await sidebar.hover();
+  await expect(sidebar).toHaveClass(/rail-open/);
+  await expect.poll(async () => (await sidebar.boundingBox()).width).toBe(264);
+  await page.mouse.move(700, 400);
+  await expect(sidebar).not.toHaveClass(/rail-open/);
+  await expect.poll(async () => (await sidebar.boundingBox()).width).toBe(collapsedWidth);
+
+  await sidebar.locator('[data-sidebar-toggle]').click();
+  await expect(sidebar).toHaveClass(/rail-open/);
+  await expect(sidebar.locator('[data-sidebar-toggle]')).toHaveAttribute('aria-expanded', 'true');
+  const expandedIconXs = await rows.evaluateAll(elements => elements.map(element =>
+    element.querySelector(':scope > .nav-ico:not(.nav-arrow), :scope > i')?.getBoundingClientRect().x
+  ));
+  expect(Math.max(...expandedIconXs) - Math.min(...expandedIconXs)).toBeLessThan(1);
+  const sidebarBox = await sidebar.boundingBox();
+  const pageContentBox = await page.locator('.vg-main').boundingBox();
+  expect(pageContentBox.x).toBeLessThan(sidebarBox.x + sidebarBox.width);
+  const clippedLabels = await rows.locator(':scope > span').evaluateAll(labels =>
+    labels.filter(label => label.scrollWidth > label.clientWidth).map(label => label.textContent)
+  );
+  expect(clippedLabels).toEqual([]);
+
+  const expandedWidth = (await sidebar.boundingBox()).width;
+  const feesMenu = sidebar.locator('#tab-fees-menu');
+  await feesMenu.locator(':scope > .tab-btn').click();
+  await feesMenu.locator(':scope > .tab-btn').click();
+  await expect(feesMenu.locator('.nav-dropdown-item').first()).toBeVisible();
+  expect((await sidebar.boundingBox()).width).toBe(expandedWidth);
+
+  await page.goto(`${baseUrl}/voucher-generator.html#generate`);
+  await expect(sidebar).toHaveClass(/rail-open/);
+  await expect(sidebar.locator('.nav-dropdown-item.active .nav-dropdown-title')).toHaveText('Fee vouchers');
+  await page.locator('.vg-main .tab-btn[data-tab="pending"]').click();
+  await expect(sidebar.locator('.nav-dropdown-item.active .nav-dropdown-title')).toHaveText('Pending');
+
+  const linkedRoutes = [
+    { path: '/finance-overview.html', item: 'Finance Overview', parent: '#tab-fees-menu' },
+    { path: '/finance-expenses.html', item: 'Expenses', parent: '#tab-fees-menu' },
+    { path: '/finance-payroll.html', item: 'Payroll', parent: '#tab-staff-menu' },
+    { path: '/datesheet.html', item: 'Generate Date Sheet', parent: '#tab-exams-menu' },
+    { path: '/tt2/', item: 'Generate Time Table', parent: '#tab-academics-menu' },
+    { path: '/fees.html', item: 'Fee Center & Ledger', parent: '#tab-fees-menu' }
+  ];
+  for (const route of linkedRoutes) {
+    await page.goto(`${baseUrl}${route.path}`);
+    await expect(page.locator('#eyeSidebar .nav-dropdown-item.active .nav-dropdown-title')).toHaveText(route.item);
+    await expect(page.locator(route.parent)).toHaveClass(/open/);
+  }
+  expect(consoleErrors).toEqual([]);
+});
+
+test('small laptop sidebar stays icon-only until explicitly expanded', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  const consoleErrors = await openMockedAdmin(page);
+  const sidebar = page.locator('#eyeSidebar');
+  const menuToggle = sidebar.locator('[data-sidebar-toggle]');
+  const main = page.locator('.eye-main-shell');
+
+  await expect(sidebar).not.toHaveClass(/rail-open/);
+  expect((await sidebar.boundingBox()).width).toBe(76);
+  expect(await main.evaluate(element => element.getBoundingClientRect().left))
+    .toBe((await sidebar.boundingBox()).x + 88);
+  await expect(sidebar.locator('#tab-fees-menu > .tab-btn > span')).toBeHidden();
+
+  const mainBeforeExpand = await main.boundingBox();
+  await menuToggle.click();
+  await expect(sidebar).toHaveClass(/rail-open/);
+  await expect.poll(async () => (await sidebar.boundingBox()).width).toBe(264);
+  expect(await main.boundingBox()).toEqual(mainBeforeExpand);
+  const expandedWidth = (await sidebar.boundingBox()).width;
+  const feesMenu = sidebar.locator('#tab-fees-menu');
+  await feesMenu.locator(':scope > .tab-btn').click();
+  await expect(feesMenu.locator('.nav-dropdown-item').first()).toBeVisible();
+  expect((await sidebar.boundingBox()).width).toBe(expandedWidth);
+  await page.reload();
+  await expect(sidebar).toHaveClass(/rail-open/);
+  await menuToggle.click();
+  await expect(sidebar).not.toHaveClass(/rail-open/);
+  await page.mouse.move(900, 400);
+  await page.reload();
+  await expect(sidebar).not.toHaveClass(/rail-open/);
+  expect(consoleErrors).toEqual([]);
+});
+
+test('sidebar and dashboard scroll independently without chaining', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 480 });
+  await openMockedAdmin(page);
+
+  const sidebar = page.locator('#eyeSidebar');
+  const nav = page.locator('#tabNavInner');
+  const main = page.locator('.eye-main-shell');
+  await expect.poll(() => nav.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+  await expect.poll(() => main.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+
+  const mainScrollStart = await main.evaluate(element => element.scrollTop);
+  const documentScrollStart = await page.evaluate(() => document.documentElement.scrollTop);
+  const navBox = await nav.boundingBox();
+  await page.mouse.move(navBox.x + navBox.width / 2, navBox.y + navBox.height / 2);
+  await page.mouse.wheel(0, 320);
+  await expect.poll(() => nav.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  expect(await main.evaluate(element => element.scrollTop)).toBe(mainScrollStart);
+  expect(await page.evaluate(() => document.documentElement.scrollTop)).toBe(documentScrollStart);
+
+  const navScrollTop = await nav.evaluate(element => element.scrollTop);
+  await page.mouse.move(900, 400);
+  await page.mouse.wheel(0, 320);
+  await expect.poll(() => main.evaluate(element => element.scrollTop)).toBeGreaterThan(mainScrollStart);
+  expect(await nav.evaluate(element => element.scrollTop)).toBe(navScrollTop);
+  expect(await page.evaluate(() => document.documentElement.scrollTop)).toBe(documentScrollStart);
+  await expect(sidebar).not.toHaveClass(/rail-open/);
+});
+
+test('shared sidebar uses a backdrop drawer on narrow voucher screens', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('auth_token', 'test-token'));
+  const consoleErrors = await openMockedAdmin(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${baseUrl}/voucher-generator.html#generate`);
+
+  const shell = page.locator('.vg-shell');
+  const sidebar = page.locator('#eyeSidebar');
+  const toggle = page.locator('.vg-topbar .eye-hamburger-btn');
+  await expect(toggle).toBeVisible();
+  expect(await sidebar.evaluate(element => element.getBoundingClientRect().right)).toBeLessThan(0);
+
+  await toggle.click();
+  await expect(shell).toHaveClass(/mobile-drawer-open/);
+  await expect.poll(() => sidebar.evaluate(element => element.getBoundingClientRect().left)).toBeGreaterThanOrEqual(0);
+  await sidebar.locator('#tab-fees-menu > .tab-btn').click();
+  await expect(sidebar.locator('#tab-fees-menu .nav-dropdown-item').first()).toBeVisible();
+  await sidebar.locator('[data-sidebar-close]').click();
+  await expect(shell).not.toHaveClass(/mobile-drawer-open/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   expect(consoleErrors).toEqual([]);
 });

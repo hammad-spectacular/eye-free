@@ -1,7 +1,8 @@
 require('dotenv').config()
 const { Pool } = require('pg')
 
-const connectionString = process.env.DATABASE_URL
+// Prefer the pooled URL; fall back to the unpooled one if only that is set.
+const connectionString = process.env.DATABASE_URL || process.env.DATABASE_URL_UNPOOLED
 
 console.log('Connection string exists:', !!connectionString)
 

@@ -4,12 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tt2 — Timetable Builder</title>
+<script>
+  (function () {
+    var theme = 'light';
+    try { theme = localStorage.getItem('attendance-theme') || theme; } catch (_) {}
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/design-tokens.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/sidebar.css?v=sidebar-shared-1">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🗓️</text></svg>">
 </head>
 <body>
 
+<div class="eye-shell tt-shell">
+  <div data-shared-sidebar></div>
+  <div class="tt-main">
 <div id="toast" class="toast" hidden></div>
+
+<section id="screen-error" class="screen" hidden>
+  <main class="wrap">
+    <div class="empty access-state" role="status" aria-live="polite">
+      <span class="brand-mark sm" aria-hidden="true">!</span>
+      <h2 id="boot-error-title">Timetable Builder is unavailable</h2>
+      <p id="boot-error-message"></p>
+      <div class="access-actions">
+        <button class="btn" id="btn-retry" type="button">Try again</button>
+        <a class="btn" id="btn-sign-in" href="/index.html" hidden>Sign in</a>
+        <a class="btn btn-primary" href="/admin.html">Back to dashboard</a>
+      </div>
+    </div>
+  </main>
+</section>
 
 <!-- ===================================================================== -->
 <!-- SCREEN: LIST                                                          -->
@@ -24,8 +54,10 @@
           <p>Set up your week, then generate and hand-edit the timetable.</p>
         </div>
       </div>
-      <a class="btn btn-lg" href="/admin.html">&larr; Back to Admin</a>
-      <button class="btn btn-primary btn-lg" id="btn-new">+ New timetable</button>
+      <div class="hero-actions">
+        <button class="btn theme-toggle" type="button" data-theme-toggle>Dark mode</button>
+        <button class="btn btn-primary btn-lg" id="btn-new">+ New timetable</button>
+      </div>
     </div>
   </header>
 
@@ -62,7 +94,7 @@
           <p id="step-blurb" class="muted"></p>
         </div>
         <div style="display:flex;align-items:center;gap:10px">
-          <a class="btn btn-sm" href="/admin.html">&larr; Back to Admin</a>
+          <button class="btn btn-sm theme-toggle" type="button" data-theme-toggle>Dark mode</button>
           <button class="btn btn-sm" id="btn-return-table" data-act="return-to-table" hidden>← Back to Timetable</button>
           <span class="pill" id="step-counter"></span>
         </div>
@@ -95,7 +127,7 @@
       </div>
     </div>
     <div class="topbar-right">
-      <a class="btn" href="/admin.html">&larr; Back to Admin</a>
+      <button class="btn theme-toggle" type="button" data-theme-toggle>Dark mode</button>
       <button class="btn" id="btn-back-to-wizard">Setup</button>
       <button class="btn" id="btn-regenerate">Regenerate</button>
       <button class="btn" id="btn-export">Export CSV</button>
@@ -138,7 +170,12 @@
   <aside id="corner-error-panel" class="corner-error-panel" hidden></aside>
 </section>
 
+  </div>
+</div>
 <script src="config/defaults.js"></script>
 <script src="app.js"></script>
+<script src="/menu-config.js"></script>
+<script src="/shared-nav.js"></script>
+<script src="/sidebar.js?v=sidebar-shared-1"></script>
 </body>
 </html>

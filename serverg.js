@@ -464,7 +464,7 @@ app.use(cookieParser())
   // sitting on a cached admin.html keeps showing tabs the Super Admin has since switched
   // off, which looks exactly like the feature "not working". No-store costs nothing here
   // and removes that whole class of confusion.
-  app.use(express.static('public', {
+  app.use(express.static(path.join(__dirname, 'public'), {
     setHeaders(res, filePath) {
       if (filePath.endsWith('.html')) {
         res.setHeader('Cache-Control', 'no-store, must-revalidate')
@@ -5583,8 +5583,12 @@ async function startServer() {
   }
 }
 
-startServer()
-
+// Only bind a port for persistent hosting (local dev, Render, Railway).
+// On Vercel the app is imported by api/index.js as a serverless function,
+// so listening here would be wrong. VERCEL is set automatically by Vercel.
+if (!process.env.VERCEL) {
+  startServer()
+}
 
 // ============================================
 // DATESHEET ROUTES
@@ -5948,3 +5952,10 @@ app.use('/api', (err, req, res, next) => {
 app.use('/api', (req, res) => {
   res.status(404).json({ error: `Cannot ${req.method} ${req.originalUrl}` })
 })
+
+// ============================================
+// EXPORTS — used by api/index.js on Vercel.
+// createTables is the same startup DDL startServer() runs; the serverless
+// entry calls it once per instance before the first request is served.
+// ============================================
+module.exports = { app, pool, createTables }

@@ -114,7 +114,9 @@ async function api(path, options = {}) {
     err.payload = data
     err.status = res.status
     // Log technical details to console
-    console.error('[tt2 API error]', path, res.status, data)
+    if (res.status !== 401 && res.status !== 403) {
+      console.error('[tt2 API error]', path, res.status, data)
+    }
     throw err
   }
   return data
@@ -1800,8 +1802,33 @@ function showScreen(name) {
   document.getElementById('screen-list').hidden = name !== 'list'
   document.getElementById('screen-wizard').hidden = name !== 'wizard'
   document.getElementById('screen-table').hidden = name !== 'table'
+  document.getElementById('screen-error').hidden = name !== 'error'
   window.scrollTo(0, 0)
 }
+
+function updateTheme(theme, persist) {
+  document.documentElement.setAttribute('data-theme', theme)
+  if (persist) {
+    try {
+      localStorage.setItem('attendance-theme', theme)
+    } catch (error) {
+      console.warn('Theme preference could not be saved:', error)
+    }
+  }
+  document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+    button.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode'
+    button.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`)
+    button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false')
+  })
+}
+
+document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+  button.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme')
+    updateTheme(current === 'dark' ? 'light' : 'dark', true)
+  })
+})
+updateTheme(document.documentElement.getAttribute('data-theme') || 'light', false)
 
 /* ------------------------------------------------------------- listeners -- */
 
@@ -2986,14 +3013,42 @@ document.addEventListener('keydown', e => {
 /* ---------------------------------------------------------------- boot --- */
 
 async function boot() {
+  const retryButton = document.getElementById('btn-retry')
+  if (retryButton) retryButton.disabled = true
   try {
     const meta = await api('/meta')
     state.meta = meta
     state.stepIds = meta.steps.map(s => s.id)
     await renderList()
   } catch (err) {
-    toast(`Could not reach the tt2 API: ${err.message}`, 'bad')
+    if (err.status !== 401 && err.status !== 403) {
+      console.error('[tt2 boot error]', err)
+    }
+    showScreen('error')
+    const title = document.getElementById('boot-error-title')
+    const message = document.getElementById('boot-error-message')
+    const signIn = document.getElementById('btn-sign-in')
+    if (err.status === 403) {
+      title.textContent = 'Timetable Builder is locked'
+      message.textContent = 'This feature is not enabled for your academy. Ask an administrator to enable Timetable in academy features.'
+      retryButton.hidden = true
+    } else if (err.status === 401) {
+      title.textContent = 'Sign in to continue'
+      message.textContent = 'Your session has ended. Sign in again to open the Timetable Builder.'
+      retryButton.hidden = true
+      signIn.hidden = false
+    } else {
+      title.textContent = 'Could not connect to Timetable Builder'
+      message.textContent = err.status
+        ? err.message
+        : 'The timetable service could not be reached. Check your connection and try again.'
+      retryButton.hidden = false
+    }
+  } finally {
+    if (retryButton) retryButton.disabled = false
   }
 }
+
+document.getElementById('btn-retry').addEventListener('click', boot)
 
 boot()

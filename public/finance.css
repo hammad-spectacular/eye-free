@@ -160,7 +160,7 @@ select.finance-control, .finance-field select {
   height: 44px; padding: 0 20px; border-radius: 999px;
   border: 1px solid var(--line); background: #fff; color: var(--ink);
   font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-  text-decoration: none; transition: all .15s;
+  text-decoration: none; transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
 }
 .finance-button:hover { border-color: var(--ink); }
 .finance-button:disabled { opacity: .45; cursor: not-allowed; }

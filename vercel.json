@@ -1,15 +1,29 @@
 {
-  "version": 2,
-  "builds": [
+  "rewrites": [
     {
-      "src": "public/**",
-      "use": "@vercel/static"
+      "source": "/tt2/config/(.*)",
+      "destination": "/timetable/tt2/config/$1"
+    },
+    {
+      "source": "/tt2",
+      "destination": "/timetable/tt2/public/index.html"
+    },
+    {
+      "source": "/tt2/",
+      "destination": "/timetable/tt2/public/index.html"
+    },
+    {
+      "source": "/tt2/(.*)",
+      "destination": "/timetable/tt2/public/$1"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
     }
   ],
-  "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "/public/$1"
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60
     }
-  ]
+  }
 }
