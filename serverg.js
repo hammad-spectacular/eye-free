@@ -3366,6 +3366,12 @@ app.get('/api/coordinator/me', requireAuth(['coordinator']), async (req, res) =>
 // PATCH /api/coordinator/me - a coordinator can update their own display name.
 app.patch('/api/coordinator/me', requireAuth(['coordinator']), async (req, res) => {
   try {
+    // Login ID is immutable: this endpoint only ever updates the display name.
+    // Reject any attempt to smuggle an identifier change through the body.
+    const idFields = ['login_id', 'loginId', 'user_id', 'userId', 'username', 'id']
+    if (idFields.some(k => req.body && req.body[k] !== undefined)) {
+      return res.status(400).json({ error: 'Login ID cannot be changed' })
+    }
     const name = String(req.body?.name || '').trim().replace(/\s+/g, ' ')
     if (name.length < 2 || name.length > 100) {
       return res.status(400).json({ error: 'Name must be between 2 and 100 characters' })

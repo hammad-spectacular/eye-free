@@ -105,14 +105,14 @@
           html += `
             <button type="button" class="tab-btn ${clsActive}" ${idAttr} ${actAttr} ${secAttr} ${featAttr} ${optStyle} ${tipAttr}>
               ${item.icon ? navIcon(item.icon) : ''}
-              <span>${item.label}</span>
+              <span class="tab-text"><span class="tab-label">${item.label}</span>${item.desc ? `<span class="tab-desc">${item.desc}</span>` : ''}</span>
             </button>
           `;
         } else if (item.href) {
           html += `
             <a href="${item.href}" class="tab-btn ${clsActive}" ${idAttr} ${actAttr} ${secAttr} ${featAttr} ${optStyle} ${tipAttr}>
               ${item.icon ? navIcon(item.icon) : ''}
-              <span>${item.label}</span>
+              <span class="tab-text"><span class="tab-label">${item.label}</span>${item.desc ? `<span class="tab-desc">${item.desc}</span>` : ''}</span>
             </a>
           `;
         } else {
@@ -120,7 +120,7 @@
           html += `
             <button type="button" class="tab-btn ${clsActive}" ${idAttr} ${actAttr} ${secAttr} ${featAttr} ${optStyle} ${tipAttr}>
               ${item.icon ? navIcon(item.icon) : ''}
-              <span>${item.label}</span>
+              <span class="tab-text"><span class="tab-label">${item.label}</span>${item.desc ? `<span class="tab-desc">${item.desc}</span>` : ''}</span>
             </button>
           `;
         }

@@ -45,18 +45,18 @@
     }
 
     [data-theme="light"] {
-      --bg: #f1f5f9;
+      --bg: #f2f7f4;
       --bg-card: #ffffff;
-      --bg-card-hover: #f8fafc;
+      --bg-card-hover: #f4faf6;
       --bg-input: #f8fafc;
       --border: #e2e8f0;
-      --border-focus: #4f46e5;
+      --border-focus: #059669;
       --text: #0f172a;
       --text-secondary: #475569;
       --text-muted: #94a3b8;
-      --primary: #4f46e5;
-      --primary-light: #6366f1;
-      --primary-hover: #4338ca;
+      --primary: #059669;
+      --primary-light: #10b981;
+      --primary-hover: #047857;
       --success: #16a34a;
       --success-bg: rgba(34, 197, 94, 0.08);
       --danger: #dc2626;
@@ -65,11 +65,11 @@
       --warning-bg: rgba(245, 158, 11, 0.06);
       --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
       --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-      --gradient: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-      --table-row-hover: rgba(79, 70, 229, 0.04);
+      --gradient: linear-gradient(135deg, #047857 0%, #059669 100%);
+      --table-row-hover: rgba(5, 150, 105, 0.05);
       --table-stripe: rgba(0, 0, 0, 0.015);
-      --badge-bg: rgba(79, 70, 229, 0.08);
-      --badge-text: #4f46e5;
+      --badge-bg: rgba(5, 150, 105, 0.10);
+      --badge-text: #047857;
     }
 
     * {
@@ -97,7 +97,7 @@
       top: 0;
       z-index: 60;
       overflow: hidden;
-      box-shadow: 0 4px 20px rgba(79, 70, 229, 0.3);
+      box-shadow: 0 4px 20px rgba(5, 150, 105, 0.3);
     }
 
     .header::before {
@@ -283,10 +283,9 @@
        TAB NAVIGATION (Mobile Scrollable)
        ================================ */
     .tab-nav {
-      background: var(--bg);
-      border-bottom: 2px solid var(--border);
-      border-top: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
       transition: background 0.3s ease, border-color 0.3s ease;
       margin-top: 2px;
       overflow-x: auto;
@@ -308,95 +307,101 @@
     }
 
     .tab-nav-inner {
-      max-width: 960px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 14px 20px;
       display: flex;
-      gap: 0.5rem;
-      padding-top: 0.5rem;
-      padding-bottom: 0.5rem;
-      width: max-content;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
     }
 
-    .tab-nav button:not(.tab-nav-toggle),
-    .tab-nav a.tab-btn {
-      padding: 0.65rem 1.5rem;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      border-radius: 12px;
-      border: 2px solid transparent;
-      background: var(--bg-card);
-      transition: all 0.25s ease;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
+    /* Card-style section tabs: icon chip + label + one-line description.
+       Only the coordinator menu carries descriptions, so other portals are
+       unaffected — they simply render without the .tab-desc element. */
+    .tab-nav .tab-btn {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 12px;
+      padding: 10px 16px 10px 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+      cursor: pointer;
+      text-decoration: none;
       font-family: 'Inter', sans-serif;
-      white-space: nowrap;
+      text-align: left;
       flex-shrink: 0;
     }
 
-    .tab-nav button:hover {
-      color: var(--primary);
+    .tab-nav .tab-btn:hover {
+      color: var(--primary-hover);
       background: var(--bg-card-hover);
-      border-color: var(--border);
+      border-color: #a7f3d0;
+      transform: translateY(-1px);
     }
 
-    .tab-nav button.active {
+    .tab-nav .tab-btn.active {
       color: #fff;
       background: var(--gradient);
-      border-color: var(--primary);
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
     }
 
-    /* Ensure shared-nav elements inherit coordinator styling */
-    .nav-tab-item > .tab-btn {
-      padding: 0.65rem 1.5rem;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      border-radius: 12px;
-      border: 2px solid transparent;
-      background: var(--bg-card);
-      transition: all 0.25s ease;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-family: 'Inter', sans-serif;
-      white-space: nowrap;
+    .tab-nav .tab-btn .nav-ico {
+      width: 38px;
+      height: 38px;
       flex-shrink: 0;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ecfdf5;
+      color: #059669;
+      transition: background 0.18s ease, color 0.18s ease;
     }
 
-    .nav-tab-item > .tab-btn:hover {
-      color: var(--primary);
-      background: var(--bg-card-hover);
-      border-color: var(--border);
-    }
-
-    .nav-tab-item > .tab-btn.active {
+    .tab-nav .tab-btn.active .nav-ico {
+      background: rgba(255, 255, 255, 0.18);
       color: #fff;
-      background: var(--gradient);
-      border-color: var(--primary);
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+    }
+
+    .tab-nav .tab-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .tab-nav .tab-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+    }
+
+    .tab-nav .tab-desc {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tab-nav .tab-btn.active .tab-desc {
+      color: rgba(255, 255, 255, 0.72);
     }
 
     .tab-nav-toggle {
       display: none;
     }
 
-    /* Hide Profile dropdown on mobile - it's in the header menu */
-    @media (max-width: 768px) {
-      #navProfile {
-        display: none !important;
-      }
-    }
+    /* Profile is a real tab now — it must stay visible on every screen size. */
 
     /* ================================
        MAIN CONTAINER
@@ -424,26 +429,63 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px 20px;
+      padding: 18px 22px;
       margin-bottom: 18px;
       box-shadow: var(--shadow);
       transition: background 0.3s ease, border-color 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .scope-ico {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      color: #059669;
+      border: 1px solid #a7f3d0;
+    }
+
+    .scope-info {
+      flex: 1;
+      min-width: 0;
     }
 
     .branch-card h2 {
-      margin: 0 0 4px;
-      font-size: 0.95rem;
+      margin: 0 0 3px;
+      font-size: 0.72rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
+      font-weight: 700;
     }
 
     .branch-name {
-      font-size: 0.95rem;
+      font-size: 1.05rem;
       font-weight: 700;
       letter-spacing: normal;
-      margin: 2px 0 6px;
+      margin: 0 0 4px;
       color: var(--text);
+    }
+
+    .scope-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .scope-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .pill {
@@ -493,10 +535,13 @@
     .dash-hello p { margin: 0; color: var(--text-muted); font-size: 0.88rem; }
     .dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-bottom: 18px; }
     .dash-card {
+      --acc: #059669;
+      --acc-soft: #ecfdf5;
       background: var(--bg-card);
       border: 1px solid var(--border);
+      border-left: 3px solid var(--acc);
       border-radius: 16px;
-      padding: 18px 20px;
+      padding: 20px;
       box-shadow: var(--shadow);
       cursor: pointer;
       text-align: left;
@@ -505,20 +550,99 @@
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
-    .dash-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 10px 24px rgba(0,0,0,0.10); }
+    .dash-card:hover { transform: translateY(-2px); border-color: var(--acc); box-shadow: 0 10px 24px rgba(0,0,0,0.10); }
     .dash-card .dash-ico {
-      width: 42px; height: 42px; border-radius: 12px;
+      width: 44px; height: 44px; border-radius: 12px;
       display: inline-flex; align-items: center; justify-content: center;
-      background: var(--primary-soft, rgba(99,102,241,0.12));
-      color: var(--primary);
-      font-size: 1.05rem;
+      background: var(--acc-soft);
+      color: var(--acc);
+      font-size: 1.1rem;
     }
-    .dash-card strong { font-size: 0.95rem; }
-    .dash-card span { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
-    .dash-card .dash-go { font-size: 0.78rem; font-weight: 700; color: var(--primary); margin-top: auto; }
+    .dash-card strong { font-size: 0.95rem; letter-spacing: -0.1px; }
+    .dash-card > span:not(.dash-ico):not(.dash-go) { font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+    .dash-card .dash-go { font-size: 0.78rem; font-weight: 700; color: var(--acc); margin-top: auto; }
+
+    /* ================================
+       PROFILE PAGE
+       ================================ */
+    .profile-panel { padding: 0; overflow: hidden; }
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 26px 24px;
+      background: linear-gradient(120deg, #ecfdf5 0%, #f0fdf4 55%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .profile-avatar {
+      width: 64px; height: 64px; flex-shrink: 0;
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--gradient);
+      color: #fff;
+      font-size: 1.35rem; font-weight: 800; letter-spacing: 0.5px;
+      box-shadow: 0 6px 14px rgba(5, 150, 105, 0.25);
+    }
+    .profile-hero-info { flex: 1; min-width: 0; }
+    .profile-hero-info h3 { margin: 0 0 6px; font-size: 1.2rem; letter-spacing: -0.2px; }
+    .profile-hero-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .profile-login-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 12px;
+    }
+    .profile-body { padding: 24px; }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .pf-item {
+      background: var(--bg-card-hover);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .pf-item label {
+      display: block;
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 6px;
+    }
+    .pf-item .pf-value { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+    .pf-readonly {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);
+    }
+    .pf-readonly i { color: var(--text-muted); font-size: 0.8rem; }
+    .pf-readonly em { font-style: normal; font-size: 0.68rem; font-weight: 700; color: var(--text-muted); background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; margin-left: auto; }
+    .profile-security {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .profile-security .sec-info { flex: 1; min-width: 200px; }
+    .profile-security .sec-info h4 { margin: 0 0 3px; font-size: 0.85rem; }
+    .profile-security .sec-info p { margin: 0; font-size: 0.78rem; color: var(--text-muted); }
     .profile-form .form-group { margin-bottom: 14px; }
+    .profile-form input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .profile-form input[type="text"]:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
     .form-error-banner {
       display: flex; align-items: center; gap: 10px;
       background: var(--danger-bg, #fef2f2); color: var(--danger, #dc2626);
@@ -565,11 +689,11 @@
     .btn-primary {
       background: var(--gradient);
       color: white;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
     }
 
     .btn-primary:hover {
-      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.45);
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.45);
       transform: translateY(-1px);
     }
 
@@ -633,7 +757,7 @@
 
     .filters select:focus, .filters input:focus {
       border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
     }
 
     .form-group {
@@ -665,7 +789,7 @@
 
     .form-group textarea:focus {
       border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
     }
 
     .summary {
@@ -891,7 +1015,7 @@
 
     .modal-card input:focus {
       border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
     }
 
     .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
@@ -1291,29 +1415,6 @@
     </div>
   </div>
 
-  <!-- Edit profile dialog -->
-  <div class="modal-back" id="profileModal">
-    <div class="modal-card">
-      <h3><i class="fas fa-user-pen" style="color:var(--primary);"></i> Edit profile</h3>
-      <form id="profileForm" onsubmit="handleSaveProfile(event)">
-        <div class="form-group">
-          <label for="profileName">Full name</label>
-          <input type="text" id="profileName" required minlength="2" maxlength="100" autocomplete="name" placeholder="Your name">
-        </div>
-        <div class="form-group">
-          <label>Login ID</label>
-          <input type="text" id="profileLoginId" disabled>
-        </div>
-        <div class="form-error-banner" id="profileError" style="display:none;"></div>
-        <div class="form-msg" id="profileMsg"></div>
-        <div class="modal-actions">
-          <button type="submit" class="btn primary" id="profileSubmitBtn">Save changes</button>
-          <button type="button" class="btn" onclick="closeProfileModal()">Cancel</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script src="./api-config.js"></script>
   <script src="./draft-store.js"></script>
   <script>
@@ -1620,48 +1721,57 @@ async function load() {
     ? `<div class="notice warn">Your branch has no classes yet. Ask your admin to add classes, then reload this page.</div>`
     : '';
 
+  const teacherCount = grants.management ? (data.teachers || []).length : 0;
+  const scopeMetaParts = [];
+  scopeMetaParts.push(myClasses.length === 1 ? '1 class' : `${myClasses.length} classes`);
+  if (teacherCount > 0) scopeMetaParts.push(teacherCount === 1 ? '1 teacher' : `${teacherCount} teachers`);
+  const scopeMeta = scopeMetaParts.join(' · ');
+  const profileScope = branch ? (branch.name || 'Your branch') : 'Whole school';
+
   app.innerHTML = `
     ${banner}
-    ${branch ? `
     <div class="branch-card">
-      <h2>Your branch</h2>
-      <div class="branch-name">${escapeHtml(branch.name || 'Unassigned')}</div>
-      <span class="pill ${escapeHtml(branch.status || 'active')}">${escapeHtml(branch.status || 'active')}</span>
-    </div>` : `
-    <div class="branch-card">
-      <h2>Your scope</h2>
-      <div class="branch-name">Whole school</div>
-      <span class="pill school-wide">School-wide</span>
-    </div>`}
+      <div class="scope-ico"><i class="fas ${branch ? 'fa-code-branch' : 'fa-school'}"></i></div>
+      <div class="scope-info">
+        <h2>${branch ? 'Your branch' : 'Your scope'}</h2>
+        <div class="branch-name">${branch ? escapeHtml(branch.name || 'Unassigned') : 'Whole school'}</div>
+        <div class="scope-meta">${escapeHtml(scopeMeta)} · School-wide access</div>
+      </div>
+      <div class="scope-side">
+        ${branch
+          ? `<span class="pill ${escapeHtml(branch.status || 'active')}">${escapeHtml(branch.status || 'active')}</span>`
+          : `<span class="pill school-wide">School-wide</span>`}
+      </div>
+    </div>
     <div id="subDashboard">
       <div class="dash-hello">
         <h2>Hello, ${escapeHtml(displayName(profile.name) || 'Coordinator')}</h2>
         <p>${branch ? escapeHtml(branch.name || 'Your branch') : 'Whole school'} — pick a section below or use the menu.</p>
       </div>
       <div class="dash-grid">
-        <button type="button" class="dash-card" onclick="switchSubTab('mark')">
+        <button type="button" class="dash-card" style="--acc:#059669;--acc-soft:#ecfdf5;" onclick="switchSubTab('mark')">
           <span class="dash-ico"><i class="fas fa-clipboard-check"></i></span>
           <strong>Take attendance</strong>
           <span>Mark today's attendance class by class.</span>
           <span class="dash-go">Open &rarr;</span>
         </button>
-        <button type="button" class="dash-card" onclick="switchSubTab('records')">
+        <button type="button" class="dash-card" style="--acc:#0284c7;--acc-soft:#e0f2fe;" onclick="switchSubTab('records')">
           <span class="dash-ico"><i class="fas fa-clock-rotate-left"></i></span>
           <strong>Saved records</strong>
           <span>Review attendance by date, month and class.</span>
           <span class="dash-go">Open &rarr;</span>
         </button>
-        <button type="button" class="dash-card" onclick="switchSubTab('announcements')">
+        <button type="button" class="dash-card" style="--acc:#d97706;--acc-soft:#fef3c7;" onclick="switchSubTab('announcements')">
           <span class="dash-ico"><i class="fas fa-bullhorn"></i></span>
           <strong>Announcements</strong>
           <span>Post and manage announcements for your branch.</span>
           <span class="dash-go">Open &rarr;</span>
         </button>
-        <button type="button" class="dash-card" onclick="openProfileModal()">
-          <span class="dash-ico"><i class="fas fa-user-pen"></i></span>
+        <button type="button" class="dash-card" style="--acc:#7c3aed;--acc-soft:#ede9fe;" onclick="switchSubTab('profile')">
+          <span class="dash-ico"><i class="fas fa-user"></i></span>
           <strong>My profile</strong>
           <span>${escapeHtml(displayName(profile.name) || 'Coordinator')}${profile.login_id ? ' · ' + escapeHtml(profile.login_id) : ''}</span>
-          <span class="dash-go">Edit name &rarr;</span>
+          <span class="dash-go">View profile &rarr;</span>
         </button>
       </div>
       ${management}
@@ -1755,6 +1865,68 @@ async function load() {
         </div>
       </div>
     </div>
+    <div id="subProfile" style="display:none;">
+      <div class="panel profile-panel">
+        <div class="profile-hero">
+          <div class="profile-avatar" id="pfAvatar">–</div>
+          <div class="profile-hero-info">
+            <h3 id="pfHeroName">Coordinator</h3>
+            <div class="profile-hero-meta">
+              <span class="pill school-wide">Coordinator</span>
+              <span class="profile-login-chip"><i class="fas fa-id-badge"></i><span id="pfHeroLogin">—</span></span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="pfEditBtn" onclick="startProfileEdit()"><i class="fas fa-pen"></i> Edit profile</button>
+        </div>
+        <div class="profile-body">
+          <div id="profileView">
+            <div class="profile-grid">
+              <div class="pf-item">
+                <label>Full name</label>
+                <div class="pf-value" id="pfNameVal">—</div>
+              </div>
+              <div class="pf-item">
+                <label>Login ID</label>
+                <div class="pf-readonly"><i class="fas fa-lock"></i><span id="pfLoginVal">—</span><em>Read-only</em></div>
+              </div>
+              <div class="pf-item">
+                <label>Account role</label>
+                <div class="pf-value">Coordinator</div>
+              </div>
+              <div class="pf-item">
+                <label>Scope</label>
+                <div class="pf-value">${escapeHtml(profileScope)}</div>
+              </div>
+            </div>
+            <div class="profile-security">
+              <div class="sec-info">
+                <h4>Account security</h4>
+                <p>Your login ID can't be changed. Password changes are handled separately and require your current password.</p>
+              </div>
+              <button type="button" class="btn btn-ghost" onclick="openPasswordModal()"><i class="fas fa-key"></i> Change password</button>
+              <button type="button" class="btn btn-ghost" onclick="signOut()"><i class="fas fa-sign-out-alt"></i> Log out</button>
+            </div>
+          </div>
+          <div id="profileEdit" style="display:none;">
+            <form class="profile-form" onsubmit="saveProfileInline(event)">
+              <div class="form-group">
+                <label for="pfNameInput">Full name</label>
+                <input type="text" id="pfNameInput" required minlength="2" maxlength="100" autocomplete="name" placeholder="Your name">
+              </div>
+              <div class="form-group">
+                <label>Login ID</label>
+                <div class="pf-readonly"><i class="fas fa-lock"></i><span id="pfLoginEditVal">—</span><em>Cannot be changed</em></div>
+              </div>
+              <div class="form-error-banner" id="pfError" style="display:none;"></div>
+              <div class="modal-actions" style="margin-top:0;">
+                <button type="submit" class="btn primary" id="pfSaveBtn">Save changes</button>
+                <button type="button" class="btn" onclick="cancelProfileEdit()">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
   `;
 
   closeMobileNav();
@@ -1791,11 +1963,13 @@ function switchSubTab(which) {
   const mark = document.getElementById('subMark');
   const records = document.getElementById('subRecords');
   const announcements = document.getElementById('subAnnouncements');
+  const profile = document.getElementById('subProfile');
   const navDash = document.getElementById('navDashboard');
   const navMark = document.getElementById('navMark');
   const navRecords = document.getElementById('navRecords');
   const navAnnouncements = document.getElementById('navAnnouncements');
-  if (!mark || !records || !announcements) return;
+  const navProfile = document.getElementById('navProfile');
+  if (!mark || !records || !announcements || !profile) return;
 
   currentSubTab = which;
 
@@ -1804,10 +1978,12 @@ function switchSubTab(which) {
   mark.style.display = which === 'mark' ? '' : 'none';
   records.style.display = which === 'records' ? '' : 'none';
   announcements.style.display = which === 'announcements' ? '' : 'none';
+  profile.style.display = which === 'profile' ? '' : 'none';
 
   navMark.classList.toggle('active', which === 'mark');
   navRecords.classList.toggle('active', which === 'records');
   navAnnouncements.classList.toggle('active', which === 'announcements');
+  if (navProfile) navProfile.classList.toggle('active', which === 'profile');
 
   // Close mobile nav on selection
   closeMobileNav();
@@ -1817,6 +1993,8 @@ function switchSubTab(which) {
     loadRecords();
   } else if (which === 'announcements') {
     loadAnnouncements();
+  } else if (which === 'profile') {
+    renderProfile();
   }
 
   saveViewDraft();
@@ -2356,36 +2534,64 @@ async function loadRecords() {
 }
 
 // =============================================================
-// EDIT PROFILE
+// PROFILE PAGE
 // =============================================================
-function openProfileModal() {
-  const modal = document.getElementById('profileModal');
-  document.getElementById('profileName').value = coordinatorProfile.name || '';
-  document.getElementById('profileLoginId').value = coordinatorProfile.login_id || '';
-  document.getElementById('profileError').style.display = 'none';
-  const msgEl = document.getElementById('profileMsg');
-  msgEl.className = 'form-msg';
-  msgEl.textContent = '';
-  modal.classList.add('open');
-  document.getElementById('profileName').focus();
+function coordinatorDisplayName() {
+  const raw = String(coordinatorProfile.name || '').trim();
+  const clean = raw.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  return clean || raw || 'Coordinator';
 }
 
-function closeProfileModal() {
-  document.getElementById('profileModal').classList.remove('open');
+function coordinatorInitials() {
+  const parts = coordinatorDisplayName().split(/\s+/).filter(Boolean);
+  const letters = parts.slice(0, 2).map(w => w[0]).join('');
+  return (letters || 'C').toUpperCase();
 }
 
-async function handleSaveProfile(e) {
+function renderProfile() {
+  const name = coordinatorDisplayName();
+  const loginId = coordinatorProfile.login_id || '—';
+  const avatar = document.getElementById('pfAvatar');
+  const heroName = document.getElementById('pfHeroName');
+  const heroLogin = document.getElementById('pfHeroLogin');
+  const nameVal = document.getElementById('pfNameVal');
+  const loginVal = document.getElementById('pfLoginVal');
+  const loginEdit = document.getElementById('pfLoginEditVal');
+  const editBtn = document.getElementById('pfEditBtn');
+  if (avatar) avatar.textContent = coordinatorInitials();
+  if (heroName) heroName.textContent = name;
+  if (heroLogin) heroLogin.textContent = loginId;
+  if (nameVal) nameVal.textContent = name;
+  if (loginVal) loginVal.textContent = loginId;
+  if (loginEdit) loginEdit.textContent = loginId;
+  if (editBtn) editBtn.style.display = document.getElementById('profileEdit').style.display === 'none' ? '' : 'none';
+  // Never leave the page stuck in edit mode with stale values.
+  document.getElementById('profileView').style.display = '';
+  document.getElementById('profileEdit').style.display = 'none';
+}
+
+function startProfileEdit() {
+  document.getElementById('profileView').style.display = 'none';
+  document.getElementById('profileEdit').style.display = '';
+  document.getElementById('pfEditBtn').style.display = 'none';
+  const input = document.getElementById('pfNameInput');
+  input.value = coordinatorDisplayName() === 'Coordinator' && !coordinatorProfile.name ? '' : (coordinatorProfile.name || '');
+  document.getElementById('pfError').style.display = 'none';
+  input.focus();
+}
+
+function cancelProfileEdit() {
+  renderProfile();
+}
+
+async function saveProfileInline(e) {
   e.preventDefault();
-  const nameInput = document.getElementById('profileName');
+  const nameInput = document.getElementById('pfNameInput');
   const name = nameInput.value.trim();
-  const errEl = document.getElementById('profileError');
-  const msgEl = document.getElementById('profileMsg');
-  const btn = document.getElementById('profileSubmitBtn');
+  const errEl = document.getElementById('pfError');
+  const btn = document.getElementById('pfSaveBtn');
 
   errEl.style.display = 'none';
-  msgEl.className = 'form-msg';
-  msgEl.textContent = '';
-
   if (name.length < 2) {
     errEl.textContent = 'Name must be at least 2 characters.';
     errEl.style.display = 'flex';
@@ -2408,10 +2614,10 @@ async function handleSaveProfile(e) {
       return;
     }
     coordinatorProfile.name = data.name || name;
-    document.getElementById('userName').textContent = coordinatorProfile.name;
+    document.getElementById('userName').textContent = coordinatorDisplayName();
     const dashName = document.querySelector('#subDashboard .dash-hello h2');
-    if (dashName) dashName.textContent = 'Hello, ' + coordinatorProfile.name;
-    closeProfileModal();
+    if (dashName) dashName.textContent = 'Hello, ' + coordinatorDisplayName();
+    renderProfile();
     if (typeof showToast === 'function') showToast('Profile updated', 'success');
     else alert('Profile updated');
   } catch (err) {

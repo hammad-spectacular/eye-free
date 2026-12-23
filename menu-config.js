@@ -231,32 +231,11 @@ var MENU_CONFIG = {
   ],
 
   coordinator: [
-    { id: 'navDashboard', label: 'Dashboard', icon: 'fa-gauge-high', href: '#dashboard', action: "switchSubTab('dashboard')", active: true },
-    { id: 'navMark', label: 'Take attendance', icon: 'fa-clipboard-check', href: '#mark', action: "switchSubTab('mark')" },
-    { id: 'navRecords', label: 'Saved records', icon: 'fa-clock-rotate-left', href: '#records', action: "switchSubTab('records')" },
-    { id: 'navAnnouncements', label: 'Announcements', icon: 'fa-bullhorn', href: '#announcements', action: "switchSubTab('announcements')" },
-    {
-      id: 'navProfile',
-      label: 'Profile',
-      icon: 'fa-user',
-      dropdown: [
-        {
-          label: 'Edit Profile',
-          desc: 'Update your name.',
-          action: "openProfileModal()"
-        },
-        {
-          label: 'Change Password',
-          desc: 'Update your password.',
-          action: "openPasswordModal()"
-        },
-        {
-          label: 'Logout',
-          desc: 'Sign out of your account.',
-          action: "signOut()"
-        }
-      ]
-    }
+    { id: 'navDashboard', label: 'Dashboard', desc: 'Overview of your school activities and shortcuts.', icon: 'fa-gauge-high', href: '#dashboard', action: "switchSubTab('dashboard')", active: true },
+    { id: 'navMark', label: 'Take attendance', desc: 'Record and manage daily student attendance.', icon: 'fa-clipboard-check', href: '#mark', action: "switchSubTab('mark')" },
+    { id: 'navRecords', label: 'Saved records', desc: 'Review and filter previously recorded attendance.', icon: 'fa-clock-rotate-left', href: '#records', action: "switchSubTab('records')" },
+    { id: 'navAnnouncements', label: 'Announcements', desc: 'Create and manage school announcements.', icon: 'fa-bullhorn', href: '#announcements', action: "switchSubTab('announcements')" },
+    { id: 'navProfile', label: 'Profile', desc: 'Manage your personal information and account security.', icon: 'fa-user', href: '#profile', action: "switchSubTab('profile')" }
   ]
 };
 
