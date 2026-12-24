@@ -32,7 +32,7 @@
       '        <div class="eye-rail-menu-role" id="railMenuRole">Administrator</div>',
       '        <div class="eye-rail-menu-meta" id="railMenuMeta"></div>',
       '      </div>',
-      '      <a class="eye-profile-menu-item" href="/admin.html"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a>',
+      '      <a class="eye-profile-menu-item" href="' + dashboardHref + '"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a>',
       '      <button type="button" class="eye-profile-menu-item eye-profile-menu-item--danger" data-sidebar-logout><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span>Log out</span></button>',
       '    </div>',
       '  </div>',
@@ -357,15 +357,16 @@
   function mountSidebar() {
     var placeholder = document.querySelector('[data-shared-sidebar]');
     if (!placeholder) return;
-    placeholder.outerHTML = sidebarMarkup();
+    var role = placeholder.getAttribute('data-sidebar-role') || 'admin';
+    placeholder.outerHTML = sidebarMarkup(role);
 
     var sidebar = document.getElementById('eyeSidebar');
     var container = document.getElementById('tabNavInner');
     if (!sidebar || !container) throw new Error('Shared sidebar mount failed.');
     if (typeof window.initSharedNav !== 'function') throw new Error('Shared navigation renderer is not loaded.');
 
-    window.initSharedNav('admin');
-    rewriteAdminAnchors(container);
+    window.initSharedNav(role);
+    if (role === 'admin') rewriteAdminAnchors(container);
     routeActiveLink(container);
     window.addEventListener('hashchange', function () {
       routeActiveLink(container);
